@@ -1,0 +1,422 @@
+/* =========================================================
+   Kopi Kita: tambahan gaya untuk halaman admin
+   (dipakai bersama app.css)
+   ========================================================= */
+
+.admin {
+    background: #f4efe9;
+}
+
+.brand__tag {
+    margin-left: 0.35rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+    background: var(--accent);
+    font-family: var(--font-body);
+    font-size: 0.7rem;
+    vertical-align: middle;
+}
+
+.nav-list a[aria-current="page"] {
+    background: rgb(255 255 255 / 18%);
+}
+
+.nav-button {
+    min-height: 44px;
+    padding: 0.6rem 0.6rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--brand-ink);
+    font: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.nav-button:hover {
+    background: rgb(255 255 255 / 12%);
+}
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.page-head h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+}
+
+/* ---------- Pesan flash ---------- */
+
+.flash {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.flash--ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.flash--error {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.flash ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.2rem;
+    font-weight: 400;
+}
+
+.flash p {
+    margin: 0;
+}
+
+/* ---------- Statistik ---------- */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.stat__label {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.stat__value {
+    font-size: 1.5rem;
+    color: var(--brand);
+}
+
+/* ---------- Tab filter ---------- */
+
+.tabs {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0 0 1rem;
+    padding: 0 0 0.25rem;
+    list-style: none;
+    overflow-x: auto; /* di HP tab bisa digeser */
+}
+
+.tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.4rem 0.8rem;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.9rem;
+}
+
+.tabs a[aria-current="page"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+}
+
+.tabs__count {
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 8%);
+    font-size: 0.8rem;
+}
+
+/* ---------- Kartu pesanan ---------- */
+
+.order-cards {
+    display: grid;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.order-card {
+    height: 100%;
+    margin: 0;
+    border-left: 5px solid var(--accent);
+}
+
+.order-card--siap { border-left-color: var(--ok); }
+.order-card--diambil { border-left-color: #9a9a9a; opacity: 0.85; }
+.order-card--dibatalkan { border-left-color: var(--danger); opacity: 0.85; }
+
+.order-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.order-card__head h3 {
+    margin: 0;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 1.2rem;
+    letter-spacing: 0.08em;
+}
+
+.order-card__meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+}
+
+.order-card__meta dt {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.order-card__meta dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.order-card__note {
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: #fff8e8;
+    font-size: 0.9rem;
+}
+
+.order-card .summary__total {
+    margin-bottom: 0.75rem;
+}
+
+.status-update label {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-update .btn {
+    flex-shrink: 0;
+}
+
+/* ---------- Tabel menu ---------- */
+
+.table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line);
+}
+
+.table thead th {
+    background: #faf6f1;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.table__sub {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.table__actions {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: flex-end;
+}
+
+.badge-button {
+    min-height: 36px;
+    padding: 0.2rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.badge-button--on { background: var(--ok-soft); color: var(--ok); }
+.badge-button--off { background: var(--danger-soft); color: var(--danger); }
+
+/* ---------- Tombol tambahan ---------- */
+
+.btn--danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+.btn--danger:hover {
+    background: #8f1e18;
+}
+
+.btn--small {
+    min-height: 36px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+}
+
+.danger-zone {
+    margin-top: 2rem;
+    border-color: #f1c4c0;
+}
+
+.danger-zone h2 {
+    font-size: 1.15rem;
+}
+
+/* ---------- Form admin & login ---------- */
+
+.admin-form {
+    max-width: 560px;
+}
+
+.field--check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.field--check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--brand);
+}
+
+.field--check label {
+    margin: 0;
+    font-weight: 500;
+}
+
+.login-wrap {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 16px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 1.5rem;
+}
+
+.login-card h1 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+}
+
+.brand--dark {
+    color: var(--brand);
+    margin-bottom: 0.25rem;
+}
+
+.login-back {
+    margin: 1rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* =========================================================
+   RESPONSIF ADMIN
+   ========================================================= */
+
+/* HP: tabel menu berubah jadi kartu bertumpuk */
+@media (max-width: 639px) {
+    .table thead {
+        display: none;
+    }
+
+    .table,
+    .table tbody,
+    .table tr,
+    .table th,
+    .table td {
+        display: block;
+        width: 100%;
+    }
+
+    .table tr {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .table th,
+    .table td {
+        padding: 0.25rem 0;
+        border: 0;
+    }
+
+    .table td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .table__actions {
+        justify-content: flex-start;
+        padding-top: 0.5rem !important;
+    }
+}
+
+@media (min-width: 640px) {
+    .stats {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .order-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .order-cards {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
