@@ -48,6 +48,14 @@ class OrderController extends Controller
         return back()->with('success', "Status {$order->code} diubah ke \"{$order->status_label}\".");
     }
 
+    /** Halaman struk siap cetak (lebar kertas kasir 58/80 mm). */
+    public function receipt(Order $order): View
+    {
+        $order->load('items');
+
+        return view('admin.receipt', compact('order'));
+    }
+
     /** Hapus pesanan yang sudah selesai supaya data pembeli tidak menumpuk. */
     public function destroyFinished(): RedirectResponse
     {

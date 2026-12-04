@@ -25,6 +25,10 @@
                            @if (request()->routeIs('admin.menus.*')) aria-current="page" @endif>Menu</a>
                     </li>
                     <li>
+                        <a href="{{ route('admin.settings.edit') }}"
+                           @if (request()->routeIs('admin.settings.*')) aria-current="page" @endif>Tampilan</a>
+                    </li>
+                    <li>
                         <form action="{{ route('admin.logout') }}" method="post">
                             @csrf
                             <button type="submit" class="nav-button">Keluar</button>

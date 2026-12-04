@@ -184,6 +184,39 @@ img {
     margin: 0;
 }
 
+/* Banner bergambar (diupload admin) */
+.hero--image {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 220px;
+    overflow: hidden;
+}
+
+.hero__img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;      /* gambar menutupi area tanpa gepeng */
+    object-position: center;
+}
+
+/* Lapisan gelap supaya tulisan putih tetap terbaca di atas gambar apa pun */
+.hero--image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(42 28 20 / 25%) 0%, rgb(42 28 20 / 80%) 100%);
+}
+
+.hero--image .hero__content {
+    text-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
 /* ---------- Section ---------- */
 
 .section {
@@ -240,48 +273,103 @@ legend + * {
     color: var(--muted);
 }
 
-.menu-group__list {
+/*
+ * Grid kartu menu: jumlah kolom menyesuaikan lebar sendiri.
+ * Tiap kartu minimal 140px; kalau muat 2 → 2 kolom, muat 4 → 4 kolom.
+ * min(100%, 140px) mencegah kartu lebih lebar dari layar yang sangat sempit.
+ */
+.menu-grid {
     display: grid;
-    gap: 0.6rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.menu-item {
+.menu-card {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.75rem;
-    border: 1px solid var(--line);
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
     border-radius: 12px;
-    transition: border-color 0.15s, background-color 0.15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.menu-item--selected {
+.menu-card--selected {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(196 127 54 / 18%);
+}
+
+/* Kotak gambar selalu rasio 4:3, apa pun ukuran file aslinya */
+.menu-card__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
     background: var(--accent-soft);
 }
 
-.menu-item__info {
-    min-width: 0;
+/* Gambar diposisikan absolut supaya ukuran file asli (persegi, tegak, melebar)
+   tidak bisa memanjangkan kotak 4:3; object-fit memotong rapi tanpa gepeng. */
+.menu-card__img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;         /* menutupi ikon ☕ di belakangnya */
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-.menu-item__name {
-    margin: 0 0 0.15rem;
-    font-size: 1rem;
+.menu-card__placeholder {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 2.5rem;
 }
 
-.menu-item__desc {
-    margin: 0 0 0.25rem;
-    font-size: 0.85rem;
+.menu-card--no-image .menu-card__img {
+    display: none;
+}
+
+.menu-card__body {
+    flex: 1;
+    padding: 0.65rem 0.75rem 0.25rem;
+}
+
+.menu-card__name {
+    margin: 0 0 0.2rem;
+    font-size: 0.98rem;
+}
+
+.menu-card__desc {
+    display: -webkit-box;
+    margin: 0 0 0.35rem;
+    overflow: hidden;
+    font-size: 0.8rem;
+    color: var(--muted);
+    -webkit-line-clamp: 2;   /* deskripsi panjang dipotong 2 baris */
+    -webkit-box-orient: vertical;
+}
+
+.menu-card__price {
+    margin: 0;
+    font-size: 0.8rem;
     color: var(--muted);
 }
 
-.menu-item__price {
+.menu-card__price data {
+    font-size: 0.95rem;
     font-weight: 700;
     color: var(--brand);
+}
+
+.menu-card__btn {
+    min-height: 42px;
+    margin: 0.5rem 0.75rem 0.75rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
 }
 
 .qty {
@@ -425,6 +513,217 @@ select:focus {
     font-size: 0.95rem;
 }
 
+.item-options {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* ---------- Keranjang ---------- */
+
+.cart-list {
+    margin: 0 0 0.25rem;
+    padding: 0;
+    list-style: none;
+}
+
+.cart-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed var(--line);
+}
+
+.cart-line__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cart-line__name {
+    font-weight: 600;
+}
+
+.cart-line__opt {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.cart-line__price {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.qty--small .qty__btn {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+}
+
+.qty__value {
+    min-width: 1.75rem;
+    text-align: center;
+    font-weight: 700;
+}
+
+.qty__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* ---------- Jendela pilihan ukuran & gula ---------- */
+
+.option-dialog {
+    width: min(100% - 32px, 440px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgb(0 0 0 / 30%);
+}
+
+.option-dialog::backdrop {
+    background: rgb(42 28 20 / 55%);
+}
+
+.option-form {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 32px);
+}
+
+.option-form__media {
+    flex-shrink: 0;
+}
+
+.option-form__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    max-height: 28dvh;  /* di HP pendek gambar tidak memakan layar */
+    object-fit: cover;
+}
+
+.option-form__body {
+    flex: 1 1 auto;
+    min-height: 0;      /* wajib supaya bagian ini bisa digulir di dalam flex */
+    overflow-y: auto;   /* isi bisa digulir kalau layar HP pendek */
+    padding: 1rem 1rem 0.5rem;
+}
+
+.option-form__body h3 {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+}
+
+.option-form__desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.choice-group {
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+}
+
+.choice-group legend {
+    float: none;
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.choice {
+    position: relative;
+    cursor: pointer;
+}
+
+/* Radio asli disembunyikan secara visual, tapi tetap bisa dipakai keyboard & pembaca layar */
+.choice input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+.choice__text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 0.4rem;
+    text-align: center;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.choice__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.choice__price {
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.choice input:checked + .choice__text {
+    border-color: var(--brand);
+    background: var(--accent-soft);
+}
+
+.choice input:checked + .choice__text .choice__price {
+    color: var(--brand);
+}
+
+.choice input:focus-visible + .choice__text {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.option-form__qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.option-form__label {
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.option-form__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.5rem;
+    flex-shrink: 0;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 1px solid var(--line);
+}
+
+.option-form__actions .btn {
+    padding-inline: 0.6rem;
+}
+
 .summary__total {
     display: flex;
     justify-content: space-between;
@@ -456,6 +755,7 @@ select:focus {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.35rem;
     min-height: 46px;
     padding: 0.6rem 1.2rem;
     font: inherit;
@@ -729,8 +1029,13 @@ select:focus {
         font-size: 2.5rem;
     }
 
-    .menu-group__list {
-        grid-template-columns: repeat(2, 1fr);
+    .hero--image {
+        min-height: 320px;
+    }
+
+    .menu-grid {
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 1rem;
     }
 
     .info-list {
@@ -742,17 +1047,16 @@ select:focus {
     }
 }
 
-/* Laptop: menu di kiri, data pemesan + ringkasan di kanan (sticky) */
+/* Laptop: menu di kiri, keranjang + data pemesan di kanan */
 @media (min-width: 960px) {
     .order-form {
-        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
         gap: 1.25rem;
         align-items: start;
     }
 
-    .order-form__side {
-        position: sticky;
-        top: 76px;
+    .hero--image {
+        min-height: 380px;
     }
 
     .nav-list a {

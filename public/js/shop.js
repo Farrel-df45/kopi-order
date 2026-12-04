@@ -2,10 +2,11 @@
  * Kopi Kita: interaksi halaman pembeli
  *
  * 1. Ambil menu dari server (fetch) + keadaan memuat/kosong/galat
- * 2. Ubah jumlah → ringkasan & total berubah tanpa reload
- * 3. Validasi formulir di browser sebelum dikirim
- * 4. Kirim pesanan (fetch POST), tampilkan galat dari server kalau ada
- * 5. Cek status pakai kode + perbarui otomatis tiap 15 detik
+ * 2. Klik "Pilih" → jendela pilihan ukuran cup, gula, jumlah → masuk keranjang
+ * 3. Keranjang: ubah jumlah/hapus → total berubah tanpa reload
+ * 4. Validasi formulir di browser sebelum dikirim
+ * 5. Kirim pesanan (fetch POST), tampilkan galat dari server kalau ada
+ * 6. Cek status pakai kode + perbarui otomatis tiap 15 detik
  */
 (function () {
     'use strict';
@@ -14,6 +15,7 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
     const MAX_QTY = 10;
+    const MAX_LINES = 20;
     const OPEN_TIME = '08:00';
     const CLOSE_TIME = '16:00';
     const PREP_MINUTES = 10;
@@ -21,8 +23,10 @@
     const REQUEST_TIMEOUT_MS = 10000;
     const STORAGE_KEY = 'kopikita:last-code';
 
-    // Keadaan halaman disimpan di satu tempat: id menu → { menu, qty }
-    const cart = new Map();
+    // ===== Keadaan halaman disimpan di sini =====
+    const menus = new Map();   // id menu → data menu dari server
+    let sugars = [];           // pilihan gula dari server
+    let cart = [];             // [{ key, menuId, size, sugar, qty }]
 
     const el = {
         form: document.getElementById('order-form'),
@@ -41,6 +45,17 @@
         statusForm: document.getElementById('status-form'),
         codeInput: document.getElementById('order_code'),
         statusResult: document.getElementById('status-result'),
+        // jendela pilihan
+        dialog: document.getElementById('option-dialog'),
+        optionForm: document.getElementById('option-form'),
+        optionImage: document.getElementById('option-image'),
+        optionTitle: document.getElementById('option-title'),
+        optionDesc: document.getElementById('option-desc'),
+        sizeChoices: document.getElementById('size-choices'),
+        sugarChoices: document.getElementById('sugar-choices'),
+        optionQty: document.getElementById('option-qty'),
+        optionSubtotal: document.getElementById('option-subtotal'),
+        optionCancel: document.getElementById('option-cancel'),
     };
 
     const fields = {
@@ -58,7 +73,7 @@
 
     function escapeHtml(text) {
         const div = document.createElement('div');
-        div.textContent = text;
+        div.textContent = text == null ? '' : String(text);
         return div.innerHTML;
     }
 
@@ -68,6 +83,12 @@
 
     function storageSet(key, value) {
         try { localStorage.setItem(key, value); } catch (e) { /* abaikan */ }
+    }
+
+    function clampQty(value, min) {
+        let qty = parseInt(value, 10);
+        if (Number.isNaN(qty)) qty = min;
+        return Math.min(MAX_QTY, Math.max(min, qty));
     }
 
     /** fetch + batas waktu, supaya jaringan lambat berakhir sebagai galat yang jelas. */
@@ -105,6 +126,15 @@
         return h + '.' + m;
     }
 
+    function sizeOf(menu, sizeKey) {
+        return menu.sizes.find((s) => s.key === sizeKey) || menu.sizes[0];
+    }
+
+    function sugarLabel(key) {
+        const found = sugars.find((s) => s.key === key);
+        return found ? found.label : key;
+    }
+
     /* ---------- 1. Menu: memuat / kosong / galat ---------- */
 
     function showMenuState(type, message) {
@@ -120,21 +150,22 @@
                 '<button type="button" class="btn btn--ghost" data-action="retry-menu">Coba lagi</button></div>';
         }
         el.menuState.hidden = false;
-        el.submitBtn.disabled = type !== 'ready';
+        el.submitBtn.disabled = true;
     }
 
     async function loadMenu() {
         showMenuState('loading');
-        cart.clear();
-        renderSummary();
+        menus.clear();
+        cart = [];
+        renderCart();
 
         try {
             const res = await request(config.menuUrl);
-            if (!res.ok) {
-                throw new Error('server');
-            }
+            if (!res.ok) throw new Error('server');
 
             const groups = res.body.data || [];
+            sugars = res.body.sugars || [];
+
             if (groups.length === 0) {
                 showMenuState('empty');
                 return;
@@ -166,11 +197,11 @@
             heading.textContent = group.label;
 
             const list = document.createElement('ul');
-            list.className = 'menu-group__list';
+            list.className = 'menu-grid';
 
             group.items.forEach((menu) => {
-                cart.set(menu.id, { menu, qty: 0 });
-                list.appendChild(buildMenuItem(menu));
+                menus.set(menu.id, menu);
+                list.appendChild(buildMenuCard(menu));
             });
 
             section.append(heading, list);
@@ -178,103 +209,222 @@
         });
     }
 
-    function buildMenuItem(menu) {
+    function buildMenuCard(menu) {
         const node = el.itemTemplate.content.firstElementChild.cloneNode(true);
-        const inputId = 'qty-' + menu.id;
-
         node.dataset.menuId = menu.id;
-        node.querySelector('.menu-item__name').textContent = menu.name;
 
-        const desc = node.querySelector('.menu-item__desc');
-        if (menu.description) {
-            desc.textContent = menu.description;
+        const img = node.querySelector('.menu-card__img');
+        if (menu.image_url) {
+            img.src = menu.image_url;
+            img.alt = menu.name;
+            // Kalau file gambar hilang, sembunyikan gambar → ikon ☕ di belakangnya terlihat
+            img.addEventListener('error', () => node.classList.add('menu-card--no-image'), { once: true });
         } else {
-            desc.remove();
+            img.remove();
+            node.classList.add('menu-card--no-image');
         }
 
-        const price = node.querySelector('.menu-item__price');
+        node.querySelector('.menu-card__name').textContent = menu.name;
+
+        const desc = node.querySelector('.menu-card__desc');
+        if (menu.description) desc.textContent = menu.description;
+        else desc.remove();
+
+        const price = node.querySelector('.menu-card__price data');
         price.value = menu.price;
         price.textContent = rupiah(menu.price);
 
-        node.querySelector('.qty').setAttribute('aria-label', 'Jumlah ' + menu.name);
-        const label = node.querySelector('label');
-        label.htmlFor = inputId;
-        label.textContent = 'Jumlah ' + menu.name;
-
-        const input = node.querySelector('.qty__input');
-        input.id = inputId;
-        input.dataset.menuId = menu.id;
-
-        const [minus, plus] = node.querySelectorAll('.qty__btn');
-        minus.setAttribute('aria-label', 'Kurangi ' + menu.name);
-        plus.setAttribute('aria-label', 'Tambah ' + menu.name);
+        const btn = node.querySelector('.menu-card__btn');
+        btn.dataset.menuId = menu.id;
+        btn.setAttribute('aria-label', 'Pilih ' + menu.name);
 
         return node;
     }
-
-    /* ---------- 2. Jumlah → ringkasan & total ---------- */
-
-    function setQty(menuId, rawValue) {
-        const entry = cart.get(menuId);
-        if (!entry) return;
-
-        let qty = parseInt(rawValue, 10);
-        if (Number.isNaN(qty) || qty < 0) qty = 0;
-        if (qty > MAX_QTY) qty = MAX_QTY;
-
-        entry.qty = qty;
-
-        const item = el.menuList.querySelector('[data-menu-id="' + menuId + '"].menu-item');
-        item.querySelector('.qty__input').value = qty;
-        item.classList.toggle('menu-item--selected', qty > 0);
-
-        renderSummary();
-        if (totalQty() > 0) setError('items', null);
-    }
-
-    function totalQty() {
-        let sum = 0;
-        cart.forEach((entry) => { sum += entry.qty; });
-        return sum;
-    }
-
-    function renderSummary() {
-        el.summaryList.innerHTML = '';
-        let total = 0;
-
-        cart.forEach(({ menu, qty }) => {
-            if (qty === 0) return;
-            const subtotal = menu.price * qty;
-            total += subtotal;
-
-            const li = document.createElement('li');
-            li.innerHTML = '<span>' + qty + '× ' + escapeHtml(menu.name) + '</span><span>' + rupiah(subtotal) + '</span>';
-            el.summaryList.appendChild(li);
-        });
-
-        el.summaryEmpty.hidden = total > 0;
-        el.summaryTotal.textContent = rupiah(total);
-    }
-
-    el.menuList.addEventListener('click', (event) => {
-        const btn = event.target.closest('.qty__btn');
-        if (!btn) return;
-        const item = btn.closest('.menu-item');
-        const menuId = Number(item.dataset.menuId);
-        const current = cart.get(menuId).qty;
-        setQty(menuId, current + Number(btn.dataset.step));
-    });
-
-    el.menuList.addEventListener('change', (event) => {
-        if (!event.target.matches('.qty__input')) return;
-        setQty(Number(event.target.dataset.menuId), event.target.value);
-    });
 
     el.menuState.addEventListener('click', (event) => {
         if (event.target.closest('[data-action="retry-menu"]')) loadMenu();
     });
 
-    /* ---------- 3. Validasi di browser ---------- */
+    /* ---------- 2. Jendela pilihan ukuran, gula, jumlah ---------- */
+
+    let dialogMenu = null;
+
+    function openOptions(menuId) {
+        dialogMenu = menus.get(menuId);
+        if (!dialogMenu) return;
+
+        el.optionTitle.textContent = dialogMenu.name;
+        el.optionDesc.textContent = dialogMenu.description || '';
+        el.optionDesc.hidden = !dialogMenu.description;
+
+        if (dialogMenu.image_url) {
+            el.optionImage.src = dialogMenu.image_url;
+            el.optionImage.alt = dialogMenu.name;
+            el.optionImage.hidden = false;
+        } else {
+            el.optionImage.hidden = true;
+        }
+
+        el.sizeChoices.innerHTML = dialogMenu.sizes.map((size, i) =>
+            '<label class="choice">' +
+                '<input type="radio" name="size" value="' + size.key + '"' + (i === 0 ? ' checked' : '') + '>' +
+                '<span class="choice__text">' +
+                    '<span class="choice__name">' + escapeHtml(size.label) + '</span>' +
+                    '<span class="choice__price">' + (size.extra > 0 ? '+' + rupiah(size.extra) : rupiah(size.price)) + '</span>' +
+                '</span>' +
+            '</label>'
+        ).join('');
+
+        el.sugarChoices.innerHTML = sugars.map((sugar) =>
+            '<label class="choice">' +
+                '<input type="radio" name="sugar" value="' + sugar.key + '"' + (sugar.key === 'normal' ? ' checked' : '') + '>' +
+                '<span class="choice__text"><span class="choice__name">' + escapeHtml(sugar.label) + '</span></span>' +
+            '</label>'
+        ).join('');
+
+        el.optionQty.value = 1;
+        updateDialogSubtotal();
+
+        el.dialog.showModal();
+    }
+
+    function selectedOptions() {
+        const size = el.optionForm.querySelector('input[name="size"]:checked');
+        const sugar = el.optionForm.querySelector('input[name="sugar"]:checked');
+        return {
+            size: size ? size.value : 'small',
+            sugar: sugar ? sugar.value : 'normal',
+            qty: clampQty(el.optionQty.value, 1),
+        };
+    }
+
+    function updateDialogSubtotal() {
+        if (!dialogMenu) return;
+        const { size, qty } = selectedOptions();
+        el.optionSubtotal.textContent = rupiah(sizeOf(dialogMenu, size).price * qty);
+    }
+
+    el.menuList.addEventListener('click', (event) => {
+        const btn = event.target.closest('.menu-card__btn');
+        if (btn) openOptions(Number(btn.dataset.menuId));
+    });
+
+    el.optionForm.addEventListener('change', (event) => {
+        if (event.target === el.optionQty) el.optionQty.value = clampQty(el.optionQty.value, 1);
+        updateDialogSubtotal();
+    });
+
+    el.optionForm.addEventListener('click', (event) => {
+        const step = event.target.closest('[data-dialog-step]');
+        if (!step) return;
+        el.optionQty.value = clampQty(Number(el.optionQty.value) + Number(step.dataset.dialogStep), 1);
+        updateDialogSubtotal();
+    });
+
+    el.optionCancel.addEventListener('click', () => el.dialog.close());
+
+    // Klik di luar kotak jendela = tutup
+    el.dialog.addEventListener('click', (event) => {
+        if (event.target === el.dialog) el.dialog.close();
+    });
+
+    el.optionForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const { size, sugar, qty } = selectedOptions();
+        const added = addToCart(dialogMenu.id, size, sugar, qty);
+        el.dialog.close();
+
+        if (added) {
+            const btn = el.menuList.querySelector('.menu-card__btn[data-menu-id="' + dialogMenu.id + '"]');
+            if (btn) btn.focus();
+        }
+    });
+
+    /* ---------- 3. Keranjang ---------- */
+
+    function addToCart(menuId, size, sugar, qty) {
+        const key = menuId + '|' + size + '|' + sugar;
+        const existing = cart.find((line) => line.key === key);
+
+        if (existing) {
+            // Menu + ukuran + gula yang sama digabung jadi satu baris
+            existing.qty = clampQty(existing.qty + qty, 1);
+        } else {
+            if (cart.length >= MAX_LINES) {
+                setError('items', 'Maksimal ' + MAX_LINES + ' jenis item dalam satu pesanan.');
+                return false;
+            }
+            cart.push({ key, menuId, size, sugar, qty });
+        }
+
+        renderCart();
+        setError('items', null);
+        return true;
+    }
+
+    function changeLineQty(key, delta) {
+        const line = cart.find((l) => l.key === key);
+        if (!line) return;
+        line.qty += delta;
+        if (line.qty <= 0) {
+            cart = cart.filter((l) => l.key !== key);
+        } else {
+            line.qty = clampQty(line.qty, 1);
+        }
+        renderCart();
+    }
+
+    function cartTotal() {
+        return cart.reduce((sum, line) => {
+            const menu = menus.get(line.menuId);
+            return sum + sizeOf(menu, line.size).price * line.qty;
+        }, 0);
+    }
+
+    function renderCart() {
+        el.summaryList.innerHTML = '';
+
+        cart.forEach((line) => {
+            const menu = menus.get(line.menuId);
+            const size = sizeOf(menu, line.size);
+            const li = document.createElement('li');
+            li.className = 'cart-line';
+            li.innerHTML =
+                '<div class="cart-line__info">' +
+                    '<span class="cart-line__name">' + escapeHtml(menu.name) + '</span>' +
+                    '<span class="cart-line__opt">' + escapeHtml(size.label) + ' · ' + escapeHtml(sugarLabel(line.sugar)) + '</span>' +
+                    '<span class="cart-line__price">' + rupiah(size.price * line.qty) + '</span>' +
+                '</div>' +
+                '<div class="qty qty--small" role="group" aria-label="Jumlah ' + escapeHtml(menu.name) + ' ' + escapeHtml(size.label) + '">' +
+                    '<button type="button" class="qty__btn" data-line="' + line.key + '" data-step="-1" aria-label="' +
+                        (line.qty === 1 ? 'Hapus' : 'Kurangi') + ' ' + escapeHtml(menu.name) + '">' + (line.qty === 1 ? '×' : '−') + '</button>' +
+                    '<span class="qty__value" aria-live="polite">' + line.qty + '</span>' +
+                    '<button type="button" class="qty__btn" data-line="' + line.key + '" data-step="1" aria-label="Tambah ' + escapeHtml(menu.name) + '"' +
+                        (line.qty >= MAX_QTY ? ' disabled' : '') + '>+</button>' +
+                '</div>';
+            el.summaryList.appendChild(li);
+        });
+
+        el.summaryEmpty.hidden = cart.length > 0;
+        el.summaryTotal.textContent = rupiah(cart.length ? cartTotal() : 0);
+
+        // Tandai kartu menu yang sudah ada di keranjang
+        el.menuList.querySelectorAll('.menu-card').forEach((card) => {
+            const count = cart
+                .filter((l) => l.menuId === Number(card.dataset.menuId))
+                .reduce((sum, l) => sum + l.qty, 0);
+            card.classList.toggle('menu-card--selected', count > 0);
+            const btn = card.querySelector('.menu-card__btn');
+            btn.textContent = count > 0 ? 'Tambah lagi (' + count + ')' : 'Pilih';
+        });
+    }
+
+    el.summaryList.addEventListener('click', (event) => {
+        const btn = event.target.closest('[data-line]');
+        if (btn) changeLineQty(btn.dataset.line, Number(btn.dataset.step));
+    });
+
+    /* ---------- 4. Validasi di browser ---------- */
 
     const validators = {
         customer_name(value) {
@@ -349,7 +499,7 @@
     }
 
     function validateItems() {
-        if (totalQty() === 0) {
+        if (cart.length === 0) {
             setError('items', 'Pilih minimal 1 menu.');
             return false;
         }
@@ -371,7 +521,7 @@
         });
     });
 
-    /* ---------- 4. Kirim pesanan ---------- */
+    /* ---------- 5. Kirim pesanan ---------- */
 
     function showFormMessage(text) {
         el.formMessage.textContent = text || '';
@@ -397,8 +547,8 @@
             showFormMessage('Ada isian yang perlu diperbaiki. Cek pesan berwarna merah.');
             if (!itemsOk) {
                 el.itemsError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                const firstQty = el.menuList.querySelector('.qty__input');
-                if (firstQty) firstQty.focus({ preventScroll: true });
+                const firstBtn = el.menuList.querySelector('.menu-card__btn');
+                if (firstBtn) firstBtn.focus({ preventScroll: true });
             } else {
                 fields[firstInvalid[0]].focus();
             }
@@ -410,11 +560,13 @@
             phone: normalizePhone(fields.phone.value),
             pickup_time: fields.pickup_time.value,
             note: fields.note.value.trim() || null,
-            items: [],
+            items: cart.map((line) => ({
+                menu_id: line.menuId,
+                size: line.size,
+                sugar: line.sugar,
+                quantity: line.qty,
+            })),
         };
-        cart.forEach(({ menu, qty }) => {
-            if (qty > 0) payload.items.push({ menu_id: menu.id, quantity: qty });
-        });
 
         setSubmitting(true);
         try {
@@ -463,7 +615,8 @@
 
         el.form.reset();
         Object.values(fields).forEach((input) => { delete input.dataset.touched; });
-        cart.forEach((entry, id) => setQty(id, 0));
+        cart = [];
+        renderCart();
 
         el.form.hidden = true;
         el.successCode.textContent = order.code;
@@ -471,6 +624,8 @@
         el.success.focus();
 
         el.codeInput.value = order.code;
+        activeCode = order.code;
+        lastOrder = order;
         showStatus(order);
         startPolling(order.code);
     }
@@ -481,10 +636,11 @@
         fields.customer_name.focus();
     });
 
-    /* ---------- 5. Cek status + perbarui otomatis ---------- */
+    /* ---------- 6. Cek status + perbarui otomatis ---------- */
 
     let pollTimer = null;
     let activeCode = null;
+    let lastOrder = null;
 
     const STEPS = ['baru', 'diproses', 'siap', 'diambil'];
     const STEP_LABELS = {
@@ -520,7 +676,9 @@
             }).join('') + '</ol>';
 
         const items = order.items.map((item) =>
-            '<li><span>' + item.quantity + '× ' + escapeHtml(item.name) + '</span><span>' + rupiah(item.subtotal) + '</span></li>'
+            '<li><span>' + item.quantity + '× ' + escapeHtml(item.name) +
+                (item.options ? '<small class="item-options">' + escapeHtml(item.options) + '</small>' : '') +
+            '</span><span>' + rupiah(item.subtotal) + '</span></li>'
         ).join('');
 
         const updated = order.updated_at
@@ -542,8 +700,6 @@
                 (warning ? '<p class="status-card__warning" role="alert">' + escapeHtml(warning) + '</p>' : '') +
             '</article>';
     }
-
-    let lastOrder = null;
 
     async function fetchStatus(code, { silent = false } = {}) {
         if (!silent) showStatusState('loading');
@@ -586,6 +742,14 @@
         pollTimer = null;
     }
 
+    function checkCode(code) {
+        lastOrder = null;
+        activeCode = code;
+        fetchStatus(code).then(() => {
+            if (lastOrder && !lastOrder.is_finished) startPolling(code);
+        });
+    }
+
     el.statusForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const code = el.codeInput.value.trim().toUpperCase();
@@ -602,19 +766,13 @@
         errorEl.hidden = true;
         el.codeInput.removeAttribute('aria-invalid');
 
-        lastOrder = null;
-        activeCode = code;
         storageSet(STORAGE_KEY, code);
-        fetchStatus(code).then(() => {
-            if (lastOrder && !lastOrder.is_finished) startPolling(code);
-        });
+        checkCode(code);
     });
 
     el.statusResult.addEventListener('click', (event) => {
         if (event.target.closest('[data-action="retry-status"]') && activeCode) {
-            fetchStatus(activeCode).then(() => {
-                if (lastOrder && !lastOrder.is_finished) startPolling(activeCode);
-            });
+            checkCode(activeCode);
         }
     });
 
@@ -625,9 +783,6 @@
     const savedCode = storageGet(STORAGE_KEY);
     if (savedCode) {
         el.codeInput.value = savedCode;
-        activeCode = savedCode;
-        fetchStatus(savedCode).then(() => {
-            if (lastOrder && !lastOrder.is_finished) startPolling(savedCode);
-        });
+        checkCode(savedCode);
     }
 })();

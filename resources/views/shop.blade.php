@@ -26,10 +26,14 @@
     </header>
 
     <main id="konten">
-        <section class="hero" aria-labelledby="judul-utama">
-            <div class="container">
+        <section class="hero @if ($bannerUrl) hero--image @endif" aria-labelledby="judul-utama">
+            @if ($bannerUrl)
+                {{-- Gambar dekoratif: alt kosong supaya tidak dibacakan pembaca layar --}}
+                <img src="{{ $bannerUrl }}" alt="" class="hero__img">
+            @endif
+            <div class="container hero__content">
                 <h1 id="judul-utama">Pesan kopi dari HP, ambil tanpa antre.</h1>
-                <p class="hero__lead">Pilih menu, isi nama dan nomor WhatsApp, lalu tunjukkan kode pesanan di stand.</p>
+                <p class="hero__lead">Pilih menu, ukuran cup, dan level gula, lalu tunjukkan kode pesanan di stand.</p>
             </div>
         </section>
 
@@ -55,6 +59,15 @@
                     </fieldset>
 
                     <div class="order-form__side">
+                        <section class="panel summary" aria-labelledby="judul-ringkasan">
+                            <h3 id="judul-ringkasan">Pesananmu</h3>
+                            <ul id="summary-list" class="cart-list"></ul>
+                            <p id="summary-empty" class="summary__empty">Belum ada menu dipilih. Klik <strong>Pilih</strong> di menu.</p>
+                            <p class="summary__total">
+                                Total <output id="summary-total" aria-live="polite">Rp0</output>
+                            </p>
+                        </section>
+
                         <fieldset class="panel">
                             <legend>2. Data pemesan</legend>
 
@@ -87,23 +100,14 @@
                             <div class="field">
                                 <label for="note">Catatan <span class="optional">(opsional)</span></label>
                                 <textarea id="note" name="note" rows="2" maxlength="200"
-                                          placeholder="Contoh: less sugar, es dipisah"
+                                          placeholder="Contoh: es dipisah"
                                           aria-describedby="note-error"></textarea>
                                 <p id="note-error" class="field-error" hidden></p>
                             </div>
-                        </fieldset>
-
-                        <section class="panel summary" aria-labelledby="judul-ringkasan">
-                            <h3 id="judul-ringkasan">Ringkasan</h3>
-                            <ul id="summary-list" class="summary__list"></ul>
-                            <p id="summary-empty" class="summary__empty">Belum ada menu dipilih.</p>
-                            <p class="summary__total">
-                                Total <output id="summary-total" for="menu-list" aria-live="polite">Rp0</output>
-                            </p>
 
                             <button type="submit" id="submit-btn" class="btn btn--primary btn--block">Kirim Pesanan</button>
                             <p id="form-message" class="form-message" role="alert" hidden></p>
-                        </section>
+                        </fieldset>
                     </div>
                 </form>
 
@@ -174,20 +178,60 @@
         </div>
     </footer>
 
-    {{-- Template satu item menu, dipakai shop.js untuk membuat daftar menu --}}
+    {{-- Jendela pilihan: ukuran cup, level gula, jumlah --}}
+    <dialog id="option-dialog" class="option-dialog" aria-labelledby="option-title">
+        <form id="option-form" class="option-form" novalidate>
+            <div class="option-form__media">
+                <img id="option-image" src="" alt="" class="option-form__img" hidden>
+            </div>
+
+            <div class="option-form__body">
+                <h3 id="option-title"></h3>
+                <p id="option-desc" class="option-form__desc"></p>
+
+                <fieldset class="choice-group">
+                    <legend>Ukuran cup</legend>
+                    <div id="size-choices" class="choices"></div>
+                </fieldset>
+
+                <fieldset class="choice-group">
+                    <legend>Level gula <span class="optional">(gratis)</span></legend>
+                    <div id="sugar-choices" class="choices"></div>
+                </fieldset>
+
+                <div class="option-form__qty">
+                    <span class="option-form__label" id="option-qty-label">Jumlah</span>
+                    <div class="qty" role="group" aria-labelledby="option-qty-label">
+                        <button type="button" class="qty__btn" data-dialog-step="-1" aria-label="Kurangi jumlah">−</button>
+                        <label for="option-qty" class="visually-hidden">Jumlah</label>
+                        <input type="number" id="option-qty" class="qty__input" min="1" max="10" step="1" value="1" inputmode="numeric">
+                        <button type="button" class="qty__btn" data-dialog-step="1" aria-label="Tambah jumlah">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-form__actions">
+                <button type="button" id="option-cancel" class="btn btn--ghost">Batal</button>
+                <button type="submit" class="btn btn--primary">
+                    <span class="nowrap">Tambah · <span id="option-subtotal">Rp0</span></span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    {{-- Template satu kartu menu, dipakai shop.js untuk membuat daftar menu --}}
     <template id="menu-item-template">
-        <li class="menu-item">
-            <div class="menu-item__info">
-                <h4 class="menu-item__name"></h4>
-                <p class="menu-item__desc"></p>
-                <data class="menu-item__price" value=""></data>
+        <li class="menu-card">
+            <div class="menu-card__media">
+                <img class="menu-card__img" src="" alt="" width="400" height="300" loading="lazy">
+                <span class="menu-card__placeholder" aria-hidden="true">☕</span>
             </div>
-            <div class="qty" role="group">
-                <button type="button" class="qty__btn" data-step="-1">−</button>
-                <label class="visually-hidden"></label>
-                <input type="number" class="qty__input" min="0" max="10" step="1" value="0" inputmode="numeric">
-                <button type="button" class="qty__btn" data-step="1">+</button>
+            <div class="menu-card__body">
+                <h4 class="menu-card__name"></h4>
+                <p class="menu-card__desc"></p>
+                <p class="menu-card__price">Mulai <data value=""></data></p>
             </div>
+            <button type="button" class="btn btn--primary menu-card__btn">Pilih</button>
         </li>
     </template>
 

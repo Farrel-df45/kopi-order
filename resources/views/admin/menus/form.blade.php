@@ -9,7 +9,7 @@
     </div>
 
     <form action="{{ $menu->exists ? route('admin.menus.update', $menu) : route('admin.menus.store') }}"
-          method="post" class="panel admin-form">
+          method="post" enctype="multipart/form-data" class="panel admin-form">
         @csrf
         @if ($menu->exists)
             @method('PUT')
@@ -39,15 +39,58 @@
                    value="{{ old('description', $menu->description) }}">
         </div>
 
+        {{-- Gambar menu --}}
         <div class="field">
-            <label for="price">Harga (Rp)</label>
-            <input type="number" id="price" name="price" min="1000" max="1000000" step="500" inputmode="numeric"
-                   value="{{ old('price', $menu->price) }}" required
-                   aria-describedby="price-hint @error('price') price-error @enderror"
-                   @error('price') aria-invalid="true" @enderror>
-            <p id="price-hint" class="field-hint">Tulis angka saja, contoh 15000.</p>
-            @error('price') <p id="price-error" class="field-error">{{ $message }}</p> @enderror
+            <label for="image">Gambar <span class="optional">(opsional)</span></label>
+            @if ($menu->image_url)
+                <img src="{{ $menu->image_url }}" alt="Gambar {{ $menu->name }} saat ini" class="image-preview">
+            @endif
+            <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp"
+                   aria-describedby="image-hint @error('image') image-error @enderror"
+                   @error('image') aria-invalid="true" @enderror>
+            <p id="image-hint" class="field-hint">JPG, PNG, atau WEBP, maksimal 2 MB. Gambar otomatis dipotong rapi (rasio 4:3) di halaman pembeli.</p>
+            @error('image') <p id="image-error" class="field-error">{{ $message }}</p> @enderror
+
+            @if ($menu->image_url)
+                <div class="field--check field--check-inline">
+                    <input type="checkbox" id="remove_image" name="remove_image" value="1">
+                    <label for="remove_image">Hapus gambar ini</label>
+                </div>
+            @endif
         </div>
+
+        {{-- Harga per ukuran cup --}}
+        <fieldset class="size-prices">
+            <legend>Harga per ukuran cup</legend>
+
+            <div class="size-prices__grid">
+                <div class="field">
+                    <label for="price">Small (harga dasar)</label>
+                    <input type="number" id="price" name="price" min="1000" max="1000000" step="500" inputmode="numeric"
+                           value="{{ old('price', $menu->price) }}" required
+                           @error('price') aria-invalid="true" aria-describedby="price-error" @enderror>
+                    @error('price') <p id="price-error" class="field-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="extra_medium">Medium: tambah</label>
+                    <input type="number" id="extra_medium" name="extra_medium" min="0" max="100000" step="500" inputmode="numeric"
+                           value="{{ old('extra_medium', $menu->extra_medium ?? 0) }}" required
+                           @error('extra_medium') aria-invalid="true" aria-describedby="extra_medium-error" @enderror>
+                    @error('extra_medium') <p id="extra_medium-error" class="field-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="field">
+                    <label for="extra_large">Large: tambah</label>
+                    <input type="number" id="extra_large" name="extra_large" min="0" max="100000" step="500" inputmode="numeric"
+                           value="{{ old('extra_large', $menu->extra_large ?? 0) }}" required
+                           @error('extra_large') aria-invalid="true" aria-describedby="extra_large-error" @enderror>
+                    @error('extra_large') <p id="extra_large-error" class="field-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <p class="field-hint">Tulis angka saja, contoh 15000. Medium & Large diisi <strong>tambahannya</strong> dari harga Small (isi 0 kalau sama). Pilihan gula selalu gratis.</p>
+        </fieldset>
 
         <div class="field field--check">
             <input type="checkbox" id="is_available" name="is_available" value="1"

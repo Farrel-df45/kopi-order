@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,11 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/pesanan/{order}/status', [OrderController::class, 'updateStatus'])
             ->name('orders.status');
+        Route::get('/pesanan/{order}/struk', [OrderController::class, 'receipt'])
+            ->name('orders.receipt');
+
+        Route::get('/tampilan', [SettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/tampilan', [SettingController::class, 'update'])->name('settings.update');
         Route::delete('/pesanan/selesai', [OrderController::class, 'destroyFinished'])
             ->name('orders.destroy-finished');
 

@@ -16,9 +16,10 @@
                 <caption class="visually-hidden">Daftar menu</caption>
                 <thead>
                     <tr>
+                        <th scope="col"><span class="visually-hidden">Gambar</span></th>
                         <th scope="col">Nama</th>
                         <th scope="col">Kategori</th>
-                        <th scope="col">Harga</th>
+                        <th scope="col">Harga S / M / L</th>
                         <th scope="col">Status</th>
                         <th scope="col"><span class="visually-hidden">Aksi</span></th>
                     </tr>
@@ -26,6 +27,13 @@
                 <tbody>
                     @foreach ($menus as $menu)
                         <tr>
+                            <td class="table__thumb">
+                                @if ($menu->image_url)
+                                    <img src="{{ $menu->image_url }}" alt="" width="64" height="48" loading="lazy">
+                                @else
+                                    <span class="thumb-empty" aria-hidden="true">☕</span>
+                                @endif
+                            </td>
                             <th scope="row" data-label="Nama">
                                 {{ $menu->name }}
                                 @if ($menu->description)
@@ -33,7 +41,13 @@
                                 @endif
                             </th>
                             <td data-label="Kategori">{{ $menu->category_label }}</td>
-                            <td data-label="Harga">Rp{{ number_format($menu->price, 0, ',', '.') }}</td>
+                            <td data-label="Harga">
+                                <span class="price-sizes">
+                                    @foreach ($menu->sizeOptions() as $size)
+                                        <span>{{ substr($size['label'], 0, 1) }} Rp{{ number_format($size['price'], 0, ',', '.') }}</span>
+                                    @endforeach
+                                </span>
+                            </td>
                             <td data-label="Status">
                                 <form action="{{ route('admin.menus.toggle', $menu) }}" method="post">
                                     @csrf

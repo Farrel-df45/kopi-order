@@ -94,8 +94,13 @@
                             <ul class="summary__list">
                                 @foreach ($order->items as $item)
                                     <li>
-                                        <span>{{ $item->quantity }}× {{ $item->menu_name }}</span>
-                                        <span>Rp{{ number_format($item->price * $item->quantity, 0, ',', '.') }}</span>
+                                        <span>
+                                            {{ $item->quantity }}× {{ $item->menu_name }}
+                                            @if ($item->options_label)
+                                                <small class="item-options">{{ $item->options_label }}</small>
+                                            @endif
+                                        </span>
+                                        <span>Rp{{ number_format($item->subtotal, 0, ',', '.') }}</span>
                                     </li>
                                 @endforeach
                             </ul>
@@ -105,6 +110,11 @@
                             @endif
 
                             <p class="summary__total">Total <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong></p>
+
+                            <p class="order-card__print">
+                                <a href="{{ route('admin.orders.receipt', $order) }}" target="_blank" rel="noopener"
+                                   class="btn btn--ghost btn--small btn--block">Cetak struk</a>
+                            </p>
 
                             <form action="{{ route('admin.orders.status', $order) }}" method="post" class="status-update">
                                 @csrf

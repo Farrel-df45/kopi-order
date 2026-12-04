@@ -16,7 +16,10 @@ class Menu extends Model
         'name',
         'category',
         'description',
+        'image_path',
         'price',
+        'extra_medium',
+        'extra_large',
         'is_available',
     ];
 
@@ -24,6 +27,8 @@ class Menu extends Model
     {
         return [
             'price' => 'integer',
+            'extra_medium' => 'integer',
+            'extra_large' => 'integer',
             'is_available' => 'boolean',
         ];
     }
@@ -36,5 +41,35 @@ class Menu extends Model
     public function getCategoryLabelAttribute(): string
     {
         return self::CATEGORIES[$this->category] ?? $this->category;
+    }
+
+    /** URL gambar (butuh `php artisan storage:link`), null kalau belum ada gambar. */
+    public function getImageUrlAttribute(): ?string
+    {
+        return $this->image_path ? asset('storage/'.$this->image_path) : null;
+    }
+
+    /** Tambahan harga untuk ukuran cup tertentu. Small = harga dasar. */
+    public function extraFor(string $size): int
+    {
+        return match ($size) {
+            'medium' => $this->extra_medium,
+            'large' => $this->extra_large,
+            default => 0,
+        };
+    }
+
+    /** Pilihan ukuran untuk dikirim ke halaman pembeli. */
+    public function sizeOptions(): array
+    {
+        return collect(OrderItem::SIZES)
+            ->map(fn ($label, $key) => [
+                'key' => $key,
+                'label' => $label,
+                'extra' => $this->extraFor($key),
+                'price' => $this->price + $this->extraFor($key),
+            ])
+            ->values()
+            ->all();
     }
 }
