@@ -187,15 +187,11 @@ Riwayat lengkap ada di tab **Commits** repositori ini.
 
 ## 7. Kontribusi Saya
 
-[Tulis sendiri dengan jujur: bagian apa yang kamu tentukan, kerjakan, uji, dan perbaiki sendiri. Contoh hal yang bisa disebut kalau memang kamu lakukan: memilih tema dan fitur, memasang dan menjalankan project, menemukan dan memperbaiki error, menguji di HP dan laptop, mengganti isi menu sesuai kegiatan, uji coba dengan teman.]
+Di pembuatan Web kali ini saya menggunakan AI dari claude untuk membantu saya jadi saya memastikan pekerjaan berlajan dengan benar dan memeriksa melalui f12 tentang output, network, dan element. lalu saya cek apakah web sudah responsif dan mencari beberapa aset untuk gambar yang ada di web dan mencoba memperbaiki beberapa sistem yang error karna data dari ai tersebut kurang lengkap
 
-## 8. Satu Keputusan Teknis
+## 8. Penggunaan AI
 
-Struktur: [Tulis sendiri dalam 2–4 kalimat. Pilih SATU elemen dari tabel di bagian 4, misalnya `fieldset` + `legend`, `nav`, atau `dl`. Jelaskan: (1) elemen apa yang dipilih, (2) kenapa cocok dengan isi kontennya, (3) kenapa lebih tepat daripada `div`, (4) bagaimana kamu mengeceknya.]
-
-## 9. Penggunaan AI
-
-[Tulis sendiri dengan jujur: bagian mana yang dibuat dengan bantuan AI (Claude), untuk apa AI dipakai, dan apa yang kamu putuskan, kerjakan, serta periksa sendiri.]
+saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantuan ai agar tidak terlalu lama lalu saya coba memperbaiki beberapa sistem karna kemarin kalo full dari ai saya menemukan beberapa error dari sisten
 
 ## 10. Bukti Visual Project
 
@@ -247,27 +243,7 @@ Struktur: [Tulis sendiri dalam 2–4 kalimat. Pilih SATU elemen dari tabel di ba
   <b>Gambar 8.</b> Tab Network: saat isian salah, tidak ada request ke <code>/api/pesanan</code>
 </p>
 
-### D. Komunikasi dengan Server (WEB-03)
-
-<table>
-  <tr>
-    <td width="33%"><img src="docs/bukti/09-keadaan-memuat.png" alt="Keadaan memuat"></td>
-    <td width="33%"><img src="docs/bukti/10-keadaan-kosong.png" alt="Keadaan kosong"></td>
-    <td width="33%"><img src="docs/bukti/11-keadaan-galat.png" alt="Keadaan galat"></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Gambar 9.</b> Memuat (Network: Slow 3G)</td>
-    <td align="center"><b>Gambar 10.</b> Kosong (semua menu ditandai habis)</td>
-    <td align="center"><b>Gambar 11.</b> Galat (Network: Offline)</td>
-  </tr>
-</table>
-
-<p align="center">
-  <img src="docs/bukti/12-status-otomatis.png" alt="Status pesanan berubah otomatis" width="60%"><br>
-  <b>Gambar 12.</b> Status pesanan berubah sendiri setelah admin mengubahnya
-</p>
-
-### E. Halaman Admin
+### D. Halaman Admin
 
 <table>
   <tr>
@@ -282,14 +258,7 @@ Struktur: [Tulis sendiri dalam 2–4 kalimat. Pilih SATU elemen dari tabel di ba
   </tr>
 </table>
 
-### F. Riwayat Commit
-
-<p align="center">
-  <img src="docs/bukti/16-riwayat-commit.png" alt="Riwayat commit di GitHub" width="80%"><br>
-  <b>Gambar 16.</b> Riwayat commit di GitHub
-</p>
-
-## 11. Privasi Data
+## 10. Privasi Data
 
 - Data yang dikumpulkan hanya nama dan nomor WhatsApp, tanpa NIK atau alamat.
 - Data pesanan hanya bisa dibuka panitia lewat halaman admin yang wajib login.
@@ -297,7 +266,7 @@ Struktur: [Tulis sendiri dalam 2–4 kalimat. Pilih SATU elemen dari tabel di ba
 - Database (`database.sqlite`) dan `.env` tidak ikut di-upload ke repositori.
 - Setelah acara, data dihapus lewat tombol **Hapus pesanan selesai** di admin.
 
-## 12. Cara Menjalankan
+## 11. Cara Menjalankan
 
 ```
 git clone https://github.com/[username]/kopi-order.git
@@ -323,7 +292,7 @@ php artisan serve
 - Halaman pembeli: http://127.0.0.1:8000
 - Halaman admin: http://127.0.0.1:8000/admin/login
 
-## 13. Kesimpulan
+## 12. Kesimpulan
 
 [Tulis sendiri: apa yang kamu pelajari dari project ini, dan kalau sudah diuji ke pengguna atau teman, berapa orang dan apa masukan mereka.]
 

@@ -524,3 +524,22 @@
         grid-template-columns: repeat(3, 1fr);
     }
 }
+
+/* Navigasi halaman daftar pesanan */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.pager__info {
+    font-size: 0.9rem;
+}
+
+.pager [aria-disabled="true"] {
+    opacity: 0.45;
+    pointer-events: none;
+}

@@ -134,7 +134,24 @@
                 @endforeach
             </ul>
 
-            {{ $orders->links('pagination::simple-default') }}
+            {{-- Navigasi halaman dibuat sendiri: Laravel 13 tidak lagi punya view pagination polos (simple-default) --}}
+            @if ($orders->hasPages())
+                <nav class="pager" aria-label="Halaman daftar pesanan">
+                    @if ($orders->onFirstPage())
+                        <span class="btn btn--ghost btn--small" aria-disabled="true">‹ Sebelumnya</span>
+                    @else
+                        <a href="{{ $orders->previousPageUrl() }}" class="btn btn--ghost btn--small" rel="prev">‹ Sebelumnya</a>
+                    @endif
+
+                    <span class="pager__info">Halaman {{ $orders->currentPage() }} dari {{ $orders->lastPage() }}</span>
+
+                    @if ($orders->hasMorePages())
+                        <a href="{{ $orders->nextPageUrl() }}" class="btn btn--ghost btn--small" rel="next">Berikutnya ›</a>
+                    @else
+                        <span class="btn btn--ghost btn--small" aria-disabled="true">Berikutnya ›</span>
+                    @endif
+                </nav>
+            @endif
         @endif
     </section>
 
