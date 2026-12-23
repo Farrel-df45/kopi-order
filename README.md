@@ -324,8 +324,8 @@ DB_PASSWORD=
 Tambahkan di bagian bawah `.env`, lalu ganti passwordnya:
 
 ```
-ADMIN_EMAIL=admin@kopikita.test
-ADMIN_PASSWORD=ganti-password-ini
+Email: admin@kopikita.test
+Password: DemoKopi2026
 ```
 
 ```
@@ -334,8 +334,8 @@ php artisan storage:link
 php artisan serve
 ```
 
-- Halaman pembeli: http://127.0.0.1:8000
-- Halaman admin: http://127.0.0.1:8000/admin/login
+- Halaman pembeli: http://127.0.0.1:8000](https://kopi-order.fallenlab.my.id/
+- Halaman admin: https://kopi-order.fallenlab.my.id/admin
 
 ## 12. Kesimpulan
 
