@@ -2,7 +2,7 @@
 
 ## 1. Deskripsi Project
 
-**Kopi Kita** adalah aplikasi web untuk memesan kopi di [nama kegiatan, misalnya: bazar kelas XII RPL]. Pembeli memesan dari HP: memilih menu, ukuran cup, dan level gula, lalu mendapat **kode pesanan** untuk diambil di stand tanpa antre. Panitia mengelola pesanan, menu, dan mencetak struk lewat halaman admin.
+**Kopi Kita** adalah aplikasi web untuk memesan kopi di beberapa outlet cafe yang memakai web kami. Pembeli memesan dari HP: memilih menu, ukuran cup, dan level gula, lalu mendapat **kode pesanan** untuk diambil di stand tanpa antre. Pembeli juga bisa mendaftar **member** dan mendapat diskon 20% setelah diverifikasi panitia. Panitia mengelola pesanan, menu, dan member, serta mencetak struk lewat halaman admin.
 
 Masalah yang diselesaikan: pesanan lewat chat grup sering tercecer. Nama tidak lengkap, nomor HP salah ketik, ukuran dan level gula terlewat. Halaman ini mengecek isian **sebelum** pesanan terkirim, dan semua pesanan masuk ke satu daftar yang rapi.
 
@@ -17,7 +17,7 @@ Dibuat untuk tugas **WEB-02 (Membangun Antarmuka Web)** dan **WEB-03 (Membangun 
 | HTML semantik | Struktur halaman sesuai makna konten |
 | CSS (tanpa framework) | Tampilan & tata letak responsif, file terpisah di `public/css/` |
 | JavaScript (tanpa library) | Interaksi halaman pembeli, validasi, komunikasi dengan server |
-| SQLite | Database bawaan Laravel |
+| MySQL | Database: menu, pesanan, member, akun admin |
 | Laragon | Server lokal |
 
 ## 3. Fitur Aplikasi
@@ -30,130 +30,159 @@ Dibuat untuk tugas **WEB-02 (Membangun Antarmuka Web)** dan **WEB-03 (Membangun 
 - Kode pesanan + cek status yang diperbarui otomatis
 - Tampilan saat data sedang dimuat, kosong, dan gagal dimuat
 - Tata letak menyesuaikan layar HP dan laptop
+- Menu navigasi hamburger di layar HP
+- Pendaftaran member (nama dan nomor WhatsApp), satu nomor hanya bisa daftar sekali
+- Diskon member 20% otomatis saat memesan dengan nomor member yang sudah diterima; dihitung di server
 
 **Halaman admin** (wajib login)
 - Daftar pesanan per status: Pesanan masuk → Sedang dibuat → Siap diambil → Sudah diambil
 - Cetak struk untuk printer kasir 58 / 80 mm
 - Kelola menu: gambar, harga per ukuran cup, tandai habis
 - Upload banner halaman pembeli
+- Verifikasi member: menunggu, diterima, atau ditolak
 - Hapus data pesanan yang sudah selesai
+- Hapus data member (satu per satu atau semua)
 
 ## 4. Yang Saya Bangun / Amati
 
-[Tulis dengan kata-katamu sendiri: halaman apa yang kamu bangun, untuk siapa, dan bagian-bagiannya apa saja. Tabel di bawah bisa dipakai sebagai bahan.]
+Project ini adalah web pemesanan kopi yang berawal dari beberapa orang yang merasa lelah jika harus mengantri untuk memesan kopi. Halamannya ada halaman pembeli, daftar member, dan admin. Kode utamanya dibuat dengan bantuan AI. Peran saya: saya menentukan tema dan fitur yang akan di buat oleh ai, saya menguji dengan cara f12 di bagian network maupun console agar terhindar dari error web ataupun code website dari ai yang terlalu lama dibuka atau masalah di network, dan menemukan masalah di bagian responsif css yaitu navbar yang tidak mau berubah menjadi hamburger yang kemudian diperbaiki. Dari mengamati kodenya, saya paham bahwa website ini hanya untuk customer (pembeli) untuk memesan bukan untuk mencatat pengeluaran cafe dan saya jadi lebih memahami css untuk website 
 
-Elemen HTML semantik yang dipakai di halaman pembeli (`resources/views/shop.blade.php`):
+Elemen HTML semantik yang dipakai di halaman pembeli (`resources/views/shop.blade.php` dan `resources/views/partials/header.blade.php`):
 
-| Elemen | Baris | Fungsi |
+| Elemen | File · Baris | Fungsi |
 |---|---|---|
-| `header` | 15–26 | Bagian kepala halaman: nama toko dan navigasi |
-| `nav` | 18–24 | Navigasi ke bagian Pesan, Cek Status, dan Info |
-| `ul` / `li` | 19–23, 64 | Daftar tautan navigasi dan daftar isi keranjang |
-| `main` | 28–173 | Konten utama halaman |
-| `section` + `aria-labelledby` | 29, 41, 62, 115, 128, 154 | Mengelompokkan konten per topik, diberi nama dari heading-nya |
-| `h1` | 35 | Judul utama halaman (hanya satu) |
-| `h2` | 43, 130, 156 | Judul bagian: Pesan Sekarang, Cek Status Pesanan, Info Pengambilan |
-| `h3` | 63, 116 | Sub-bagian: Pesananmu, Pesanan terkirim |
-| `h4` | 230 | Nama tiap menu (di dalam kategori `h3` yang dibuat `shop.js`) |
-| `form` | 45, 132 | Formulir pesanan dan formulir cek status |
-| `fieldset` + `legend` | 48–49, 71–72 | Kelompok isian "1. Pilih menu" dan "2. Data pemesan" |
-| `label` | 75, 83, 92, 101 | Label untuk tiap isian formulir |
-| `output` | 67 | Hasil hitungan total harga |
-| `dl` / `dt` / `dd` | 157–170 | Pasangan istilah–keterangan di Info Pengambilan |
-| `footer` | 175–179 | Bagian penutup halaman |
-| `dialog` | 182 | Jendela pilihan ukuran cup dan level gula |
+| `header` | header: 1–25 | Bagian kepala halaman: nama toko, tombol hamburger, navigasi |
+| `nav` | header: 11–23 | Navigasi ke Pesan, Cek Status, Info, dan Member |
+| `ul` / `li` | header: 12–22, shop: 54 | Daftar tautan navigasi dan daftar isi keranjang |
+| `button` + `aria-expanded` | header: 5–8 | Tombol buka/tutup menu di HP |
+| `main` | shop: 18–178 | Konten utama halaman |
+| `section` + `aria-labelledby` | shop: 19, 31, 52, 110, 122, 133, 159 | Mengelompokkan konten per topik, diberi nama dari heading-nya |
+| `h1` | shop: 25 | Judul utama halaman (hanya satu) |
+| `h2` | shop: 33, 125, 135, 161 | Judul bagian: Pesan Sekarang, Jadi Member, Cek Status Pesanan, Info Pengambilan |
+| `h3` | shop: 53, 111 | Sub-bagian: Pesananmu, Pesanan terkirim |
+| `h4` | shop: 235 | Nama tiap menu (di dalam kategori `h3` yang dibuat `shop.js`) |
+| `form` | shop: 35, 137 | Formulir pesanan dan formulir cek status |
+| `fieldset` + `legend` | shop: 38–39, 65–66 | Kelompok isian "1. Pilih menu" dan "2. Data pemesan" |
+| `label` | shop: 69, 77, 87, 96 | Label untuk tiap isian formulir |
+| `output` | shop: 61 | Hasil hitungan total harga |
+| `dl` / `dt` / `dd` | shop: 162–175 | Pasangan istilah–keterangan di Info Pengambilan |
+| `footer` | shop: 180–184 | Bagian penutup halaman |
+| `dialog` | shop: 187 | Jendela pilihan ukuran cup dan level gula |
+
+Halaman daftar member (`resources/views/member.blade.php`) memakai `main` (baris 17), `form` (27), dan `label` (31, 38).
 
 Hierarki heading: `h1` → `h2` → `h3` → `h4`, tanpa level yang dilompati.
 
 ## 5. Bukti Implementasi HTML Semantik
 
 ### A. Kepala Halaman dan Navigasi
-**File:** `resources/views/shop.blade.php` · **Baris:** 15–26
+**File:** `resources/views/partials/header.blade.php` · **Baris:** 1–25
 
-```html
+```blade
 <header class="site-header">
     <div class="container site-header__inner">
         <p class="brand"><a href="{{ route('shop') }}">Kopi Kita</a></p>
-        <nav aria-label="Navigasi utama">
+
+        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+            <span class="visually-hidden">Menu navigasi</span>
+            <span class="nav-toggle__bars" aria-hidden="true"></span>
+        </button>
+
+        @php $home = request()->routeIs('shop') ? '' : route('shop'); @endphp
+        <nav id="site-nav" class="site-nav" aria-label="Navigasi utama">
             <ul class="nav-list">
-                <li><a href="#pesan">Pesan</a></li>
-                <li><a href="#status">Cek Status</a></li>
-                <li><a href="#info">Info</a></li>
+                <li><a href="{{ $home }}#pesan">Pesan</a></li>
+                <li><a href="{{ $home }}#status">Cek Status</a></li>
+                <li><a href="{{ $home }}#info">Info</a></li>
+                <li>
+                    <a href="{{ route('member.create') }}"
+                       @if (request()->routeIs('member.create')) aria-current="page" @endif>
+                        Member <small>diskon maks. {{ \App\Models\Member::DISCOUNT_PERCENT }}%</small>
+                    </a>
+                </li>
             </ul>
         </nav>
     </div>
 </header>
 ```
 
-`header` menandai bagian kepala halaman. `nav` menandai area navigasi, dan isinya berupa daftar tautan (`ul` / `li`).
+`header` menandai bagian kepala halaman. `nav` menandai area navigasi, dan isinya berupa daftar tautan (`ul` / `li`). File ini dipakai bersama oleh halaman pembeli dan halaman member lewat `@include`.
 
 ### B. Konten Utama dan Judul Halaman
-**File:** `resources/views/shop.blade.php` · **Baris:** 28–43
+**File:** `resources/views/shop.blade.php` · **Baris:** 18–33
 
-```html
-<main id="konten">
-    <section class="hero" aria-labelledby="judul-utama">
-        <div class="container hero__content">
-            <h1 id="judul-utama">Pesan kopi dari HP, ambil tanpa antre.</h1>
-            ...
-        </div>
-    </section>
+```blade
+    <main id="konten">
+        <section class="hero @if ($bannerUrl) hero--image @endif" aria-labelledby="judul-utama">
+            @if ($bannerUrl)
+                {{-- Gambar dekoratif: alt kosong supaya tidak dibacakan pembaca layar --}}
+                <img src="{{ $bannerUrl }}" alt="" class="hero__img">
+            @endif
+            <div class="container hero__content">
+                <h1 id="judul-utama">Pesan kopi dari HP, ambil tanpa antre.</h1>
+                <p class="hero__lead">Pilih menu, ukuran cup, dan level gula, lalu tunjukkan kode pesanan di stand.</p>
+            </div>
+        </section>
 
-    <section id="pesan" class="section" aria-labelledby="judul-pesan">
-        <div class="container">
-            <h2 id="judul-pesan">Pesan Sekarang</h2>
+        {{-- ========== PESAN ========== --}}
+        <section id="pesan" class="section" aria-labelledby="judul-pesan">
+            <div class="container">
+                <h2 id="judul-pesan">Pesan Sekarang</h2>
 ```
 
 `main` membungkus seluruh konten utama. Tiap `section` diberi nama lewat `aria-labelledby` yang menunjuk ke heading-nya sendiri.
 
 ### C. Formulir dengan Kelompok Isian
-**File:** `resources/views/shop.blade.php` · **Baris:** 45–49 dan 71–80
+**File:** `resources/views/shop.blade.php` · **Baris:** 35–39 dan 65–74
 
-```html
-<form id="order-form" class="order-form" action="{{ route('shop.store') }}" method="post" novalidate>
-    <fieldset class="panel order-form__menu">
-        <legend>1. Pilih menu</legend>
+```blade
+                <form id="order-form" class="order-form" action="{{ route('shop.store') }}" method="post" novalidate>
+                    @csrf
+
+                    <fieldset class="panel order-form__menu">
+                        <legend>1. Pilih menu</legend>
         ...
-    </fieldset>
+                        <fieldset class="panel">
+                            <legend>2. Data pemesan</legend>
 
-    <fieldset class="panel">
-        <legend>2. Data pemesan</legend>
-
-        <div class="field">
-            <label for="customer_name">Nama</label>
-            <input type="text" id="customer_name" name="customer_name"
-                   autocomplete="name" maxlength="50" required
-                   aria-describedby="customer_name-error">
-            <p id="customer_name-error" class="field-error" hidden></p>
-        </div>
+                            <div class="field">
+                                <label for="customer_name">Nama</label>
+                                <input type="text" id="customer_name" name="customer_name"
+                                       autocomplete="name" maxlength="50" required
+                                       aria-describedby="customer_name-error">
+                                <p id="customer_name-error" class="field-error" hidden></p>
+                            </div>
 ```
 
 ### D. Daftar Istilah pada Info Pengambilan
-**File:** `resources/views/shop.blade.php` · **Baris:** 154–172
+**File:** `resources/views/shop.blade.php` · **Baris:** 159–177
 
-```html
-<section id="info" class="section" aria-labelledby="judul-info">
-    <div class="container">
-        <h2 id="judul-info">Info Pengambilan</h2>
-        <dl class="info-list">
-            <div>
-                <dt>Lokasi</dt>
-                <dd>Stand Kopi Kita, dekat lapangan utama.</dd>
+```blade
+        <section id="info" class="section" aria-labelledby="judul-info">
+            <div class="container">
+                <h2 id="judul-info">Info Pengambilan</h2>
+                <dl class="info-list">
+                    <div>
+                        <dt>Lokasi</dt>
+                        <dd>Stand Kopi Kita, dekat lapangan utama.</dd>
+                    </div>
+                    <div>
+                        <dt>Jam buka</dt>
+                        <dd>08.00–16.00</dd>
+                    </div>
+                    <div>
+                        <dt>Pembayaran</dt>
+                        <dd>Bayar tunai atau QRIS saat mengambil pesanan.</dd>
+                    </div>
+                </dl>
             </div>
-            <div>
-                <dt>Jam buka</dt>
-                <dd>08.00–16.00</dd>
-            </div>
-            ...
-        </dl>
-    </div>
-</section>
+        </section>
 ```
 
 ### E. Daftar Menu yang Dibuat JavaScript
-**File:** `public/js/shop.js` · **Baris:** 187–199
+**File:** `public/js/shop.js` · **Baris:** 188–200
 
-Menu diambil dari server, lalu tiap kategori dibuat sebagai `section` berisi `h3` (nama kategori) dan `ul` (daftar menu). Kartu menu memakai template di `shop.blade.php` baris 223, dengan nama menu sebagai `h4`.
+Menu diambil dari server, lalu tiap kategori dibuat sebagai `section` berisi `h3` (nama kategori) dan `ul` (daftar menu). Kartu menu memakai template di `shop.blade.php` baris 228, dengan nama menu sebagai `h4`.
 
 ```js
 function renderMenu(groups) {
@@ -182,18 +211,22 @@ function renderMenu(groups) {
 | 3 Des 2026 | Menambah fitur: gambar menu, banner, ukuran cup dengan harga per menu, level gula, cetak struk |
 | 4 Des 2026 | **Error:** pesanan ditolak server (status 422) padahal jam ambil 10.50 sudah benar. Dianalisis lewat DevTools → Network → Response: `pickup_time` ditolak aturan rentang jam. Diselesaikan dengan mengganti aturan validasi jam di `ShopController.php` |
 | 4 Des 2026 | Upload ke GitHub dan menyusun dokumentasi |
+| Des 2026 | **Error:** koneksi MySQL gagal (`mysql_native_password is not loaded`) karena `DB_USERNAME` di `.env` diisi nama user yang tidak ada. Diselesaikan dengan memakai user `root` di Laragon |
+| 22 Des 2026 | Menambah pendaftaran member, verifikasi oleh admin, dan diskon member |
+| 22 Des 2026 | Menambah menu hamburger untuk layar HP |
+| 22 Des 2026 | Menambah tombol hapus data member |
 
 Riwayat lengkap ada di tab **Commits** repositori ini.
 
 ## 7. Kontribusi Saya
 
-Di pembuatan Web kali ini saya menggunakan AI dari claude untuk membantu saya jadi saya memastikan pekerjaan berlajan dengan benar dan memeriksa melalui f12 tentang output, network, dan element. lalu saya cek apakah web sudah responsif dan mencari beberapa aset untuk gambar yang ada di web dan mencoba memperbaiki beberapa sistem yang error karna data dari ai tersebut kurang lengkap
+Di pembuatan Web kali ini saya menggunakan AI dari claude untuk membantu saya jadi saya memastikan pekerjaan berjalan dengan benar dan memeriksa melalui f12 tentang output, network, dan element. lalu saya cek apakah web sudah responsif dan mencari beberapa aset untuk gambar yang ada di web dan mencoba memperbaiki beberapa sistem yang error karna data dari ai tersebut kurang lengkap
 
 ## 8. Penggunaan AI
 
-saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantuan ai agar tidak terlalu lama lalu saya coba memperbaiki beberapa sistem karna kemarin kalo full dari ai saya menemukan beberapa error dari sisten
+saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantuan ai agar tidak terlalu lama lalu saya coba memperbaiki beberapa sistem karna kemarin kalo full dari ai saya menemukan beberapa error dari sistem
 
-## 10. Bukti Visual Project
+## 9. Bukti Visual Project
 
 > Screenshot diambil dari aplikasi yang berjalan, memakai data contoh (bukan data pembeli asli).
 
@@ -252,28 +285,40 @@ saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantua
     <td width="20%"><img src="docs/bukti/15-struk.png" alt="Struk pesanan"></td>
   </tr>
   <tr>
-    <td align="center"><b>Gambar 13.</b> Daftar pesanan dan ubah status</td>
-    <td align="center"><b>Gambar 14.</b> Kelola menu, gambar, harga per ukuran</td>
-    <td align="center"><b>Gambar 15.</b> Struk siap cetak</td>
+    <td align="center"><b>Gambar 9.</b> Daftar pesanan dan ubah status</td>
+    <td align="center"><b>Gambar 10.</b> Kelola menu, gambar, harga per ukuran</td>
+    <td align="center"><b>Gambar 11.</b> Struk siap cetak</td>
   </tr>
 </table>
 
 ## 10. Privasi Data
 
-- Data yang dikumpulkan hanya nama dan nomor WhatsApp, tanpa NIK atau alamat.
-- Data pesanan hanya bisa dibuka panitia lewat halaman admin yang wajib login.
+- Data yang dikumpulkan dari pembeli dan member hanya nama dan nomor WhatsApp (ditambah isi pesanan), tanpa NIK atau alamat.
+- Data pesanan dan member hanya bisa dibuka panitia lewat halaman admin yang wajib login.
 - Pembeli yang mengecek status hanya melihat isi pesanan, tanpa nomor HP.
-- Database (`database.sqlite`) dan `.env` tidak ikut di-upload ke repositori.
-- Setelah acara, data dihapus lewat tombol **Hapus pesanan selesai** di admin.
+- Cek diskon hanya menjawab apakah nomor tersebut member aktif, tanpa menampilkan nama.
+- File `.env` dan data database tidak ikut di-upload ke repositori.
+- Setelah acara, data dihapus lewat tombol **Hapus pesanan selesai** (pesanan) dan **Hapus semua member** (member) di admin.
 
 ## 11. Cara Menjalankan
 
 ```
-git clone https://github.com/[username]/kopi-order.git
+git clone https://github.com/Farrel-df45/kopi-order.git
 cd kopi-order
 composer install
 copy .env.example .env
 php artisan key:generate
+```
+
+Buat database MySQL bernama `kopi-order`, lalu ubah bagian database di `.env` (sesuaikan user dan password dengan MySQL di komputermu):
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kopi-order
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
 Tambahkan di bagian bawah `.env`, lalu ganti passwordnya:
@@ -294,8 +339,6 @@ php artisan serve
 
 ## 12. Kesimpulan
 
-[Tulis sendiri: apa yang kamu pelajari dari project ini, dan kalau sudah diuji ke pengguna atau teman, berapa orang dan apa masukan mereka.]
+Kemudahan dan kepraktisan sering berawal dari sebuah kesulitan, yang kemudian dicarikan solusinya. Web Kopi Kita adalah salah satu contohnya. Berawal dari rasa lelah karena harus mengantre, kini pembeli cukup memesan lewat web, memantau status pesanannya, lalu mengambil kopi di stand barista saat sudah siap.
 
----
-
-[Nama Kamu] · [Kelas] · SMKN 5 Surakarta
+[Farrel Brilliant Nugroho] · [XII RPL C] · SMKN 5 Surakarta
