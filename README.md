@@ -334,7 +334,7 @@ php artisan storage:link
 php artisan serve
 ```
 
-- Halaman pembeli: http://127.0.0.1:8000](https://kopi-order.fallenlab.my.id/
+- Halaman pembeli: https://kopi-order.fallenlab.my.id/
 - Halaman admin: https://kopi-order.fallenlab.my.id/admin
 
 ## 12. Kesimpulan
