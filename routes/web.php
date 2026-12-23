@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +20,11 @@ Route::post('/api/pesanan', [ShopController::class, 'store'])
 Route::get('/api/pesanan/{code}', [ShopController::class, 'status'])
     ->middleware('throttle:60,1')
     ->name('shop.status');
+
+// Pendaftaran member (halaman publik)
+Route::post('/api/member/cek', [MemberController::class, 'check'])->middleware('throttle:20,1')->name('member.check');
+Route::get('/member', [MemberController::class, 'create'])->name('member.create');
+Route::post('/api/member', [MemberController::class, 'store'])->middleware('throttle:5,1')->name('member.store');
 
 /*
 | Admin: login
@@ -43,6 +50,10 @@ Route::middleware('auth')->group(function () {
             ->name('orders.status');
         Route::get('/pesanan/{order}/struk', [OrderController::class, 'receipt'])
             ->name('orders.receipt');
+
+        Route::get('/member', [AdminMemberController::class, 'index'])->name('members.index');
+        Route::patch('/member/{member}/status', [AdminMemberController::class, 'updateStatus'])
+            ->name('members.status');
 
         Route::get('/tampilan', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/tampilan', [SettingController::class, 'update'])->name('settings.update');

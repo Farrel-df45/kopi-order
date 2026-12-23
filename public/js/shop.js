@@ -27,6 +27,7 @@
     const menus = new Map();   // id menu → data menu dari server
     let sugars = [];           // pilihan gula dari server
     let cart = [];             // [{ key, menuId, size, sugar, qty }]
+    let memberPercent = 0;     // > 0 kalau nomor WhatsApp milik member
 
     const el = {
         form: document.getElementById('order-form'),
@@ -406,7 +407,13 @@
         });
 
         el.summaryEmpty.hidden = cart.length > 0;
-        el.summaryTotal.textContent = rupiah(cart.length ? cartTotal() : 0);
+        // Hanya tampilan; angka yang dipakai tetap dihitung ulang di server
+        const subtotal = cartTotal();
+        const cut = Math.floor(subtotal * memberPercent / 100);
+        document.getElementById('summary-discount').hidden = cut === 0;
+        document.getElementById('summary-subtotal').textContent = rupiah(subtotal);
+        document.getElementById('summary-cut').textContent = '−' + rupiah(cut);
+        el.summaryTotal.textContent = rupiah(subtotal - cut);
 
         // Tandai kartu menu yang sudah ada di keranjang
         el.menuList.querySelectorAll('.menu-card').forEach((card) => {
@@ -422,6 +429,35 @@
     el.summaryList.addEventListener('click', (event) => {
         const btn = event.target.closest('[data-line]');
         if (btn) changeLineQty(btn.dataset.line, Number(btn.dataset.step));
+    });
+
+    /* ---------- Diskon member ---------- */
+
+    let memberTimer = null;
+
+    function setMember(percent) {
+        memberPercent = percent;
+        document.getElementById('member-note').textContent =
+            percent ? 'Nomor member terdaftar, diskon ' + percent + '% dipakai.' : '';
+        renderCart();
+    }
+
+    fields.phone.addEventListener('input', () => {
+        clearTimeout(memberTimer);
+        if (memberPercent) setMember(0);
+        const phone = normalizePhone(fields.phone.value);
+        if (!/^(08|\+628)[0-9]{8,11}$/.test(phone)) return;
+
+        // tunggu sebentar supaya tidak mengirim permintaan tiap ketikan
+        memberTimer = setTimeout(async () => {
+            try {
+                const res = await request(config.memberUrl, { method: 'POST', body: JSON.stringify({ phone }) });
+                // abaikan jawaban lama kalau nomornya sudah diganti
+                if (res.ok && phone === normalizePhone(fields.phone.value)) {
+                    setMember(res.body.member ? res.body.percent : 0);
+                }
+            } catch (e) { /* diskon tetap dihitung server saat pesanan dikirim */ }
+        }, 600);
     });
 
     /* ---------- 4. Validasi di browser ---------- */
@@ -614,6 +650,8 @@
         storageSet(STORAGE_KEY, order.code);
 
         el.form.reset();
+        clearTimeout(memberTimer);
+        setMember(0);
         Object.values(fields).forEach((input) => { delete input.dataset.touched; });
         cart = [];
         renderCart();
@@ -693,6 +731,7 @@
                 '</header>' +
                 steps +
                 '<ul class="summary__list">' + items + '</ul>' +
+                (order.discount ? '<p class="discount-line"><span>Diskon member</span><span>−' + rupiah(order.discount) + '</span></p>' : '') +
                 '<p class="summary__total">Total <strong>' + rupiah(order.total) + '</strong></p>' +
                 '<p class="status-card__meta">Jam ambil ' + order.pickup_time.replace(':', '.') +
                     ' · Diperbarui ' + updated +

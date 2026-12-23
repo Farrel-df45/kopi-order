@@ -109,6 +109,10 @@
                                 <p class="order-card__note"><strong>Catatan:</strong> {{ $order->note }}</p>
                             @endif
 
+                            @if ($order->discount)
+                                <p class="discount-line"><span>Diskon member</span><span>−Rp{{ number_format($order->discount, 0, ',', '.') }}</span></p>
+                            @endif
+
                             <p class="summary__total">Total <strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong></p>
 
                             <p class="order-card__print">

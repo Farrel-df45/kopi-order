@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Member;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -129,13 +130,17 @@ class ShopController extends Controller
                 ];
             }
 
+            // Status member dicek di server, bukan percaya kiriman browser.
+            $discount = Member::isActive($data['phone']) ? Member::discountFor($total) : 0;
+
             $order = Order::create([
                 'code' => Order::generateCode(),
                 'customer_name' => trim($data['customer_name']),
                 'phone' => $data['phone'],
                 'pickup_time' => $data['pickup_time'],
                 'note' => $data['note'] ?? null,
-                'total' => $total,
+                'total' => $total - $discount,
+                'discount' => $discount,
                 'status' => 'baru',
             ]);
 
@@ -172,6 +177,7 @@ class ShopController extends Controller
             'is_finished' => in_array($order->status, Order::FINISHED, true),
             'pickup_time' => $order->pickup_time,
             'total' => $order->total,
+            'discount' => $order->discount,
             'items' => $order->items->map(fn (OrderItem $item) => [
                 'name' => $item->menu_name,
                 'options' => $item->options_label,

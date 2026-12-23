@@ -54,6 +54,12 @@
                 @endforeach
             </tbody>
             <tfoot>
+                @if ($order->discount)
+                    <tr>
+                        <th scope="row">Diskon member</th>
+                        <td>-{{ number_format($order->discount, 0, ',', '.') }}</td>
+                    </tr>
+                @endif
                 <tr>
                     <th scope="row">TOTAL</th>
                     <td>Rp{{ number_format($order->total, 0, ',', '.') }}</td>

@@ -25,6 +25,7 @@ class Order extends Model
         'pickup_time',
         'note',
         'total',
+        'discount',
         'status',
     ];
 
@@ -32,6 +33,7 @@ class Order extends Model
     {
         return [
             'total' => 'integer',
+            'discount' => 'integer',
         ];
     }
 

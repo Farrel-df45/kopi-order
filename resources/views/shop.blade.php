@@ -5,25 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Kopi Kita | Pesan Kopi Tanpa Antre</title>
+    <script src="{{ asset('js/nav.js') }}?v={{ filemtime(public_path('js/nav.js')) }}" defer></script>
     <meta name="description" content="Pesan kopi Kopi Kita dari HP, ambil di stand tanpa antre.">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
     <script src="{{ asset('js/shop.js') }}" defer></script>
 </head>
 <body>
     <a class="skip-link" href="#konten">Lewati ke konten utama</a>
 
-    <header class="site-header">
-        <div class="container site-header__inner">
-            <p class="brand"><a href="{{ route('shop') }}">Kopi Kita</a></p>
-            <nav aria-label="Navigasi utama">
-                <ul class="nav-list">
-                    <li><a href="#pesan">Pesan</a></li>
-                    <li><a href="#status">Cek Status</a></li>
-                    <li><a href="#info">Info</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+    @include('partials.header')
 
     <main id="konten">
         <section class="hero @if ($bannerUrl) hero--image @endif" aria-labelledby="judul-utama">
@@ -63,6 +53,10 @@
                             <h3 id="judul-ringkasan">Pesananmu</h3>
                             <ul id="summary-list" class="cart-list"></ul>
                             <p id="summary-empty" class="summary__empty">Belum ada menu dipilih. Klik <strong>Pilih</strong> di menu.</p>
+                            <div id="summary-discount" hidden>
+                                <p class="discount-line"><span>Subtotal</span><span id="summary-subtotal"></span></p>
+                                <p class="discount-line"><span>Diskon member</span><span id="summary-cut"></span></p>
+                            </div>
                             <p class="summary__total">
                                 Total <output id="summary-total" aria-live="polite">Rp0</output>
                             </p>
@@ -84,7 +78,8 @@
                                 <input type="tel" id="phone" name="phone" inputmode="tel"
                                        autocomplete="tel" maxlength="16" placeholder="081234567890" required
                                        aria-describedby="phone-hint phone-error">
-                                <p id="phone-hint" class="field-hint">Dipakai panitia untuk menghubungi kalau ada kendala.</p>
+                                <p id="phone-hint" class="field-hint">Dipakai panitia untuk menghubungi kalau ada kendala. Member? Pakai nomor yang terdaftar.</p>
+                                <p id="member-note" class="field-hint" role="status"></p>
                                 <p id="phone-error" class="field-error" hidden></p>
                             </div>
 
@@ -121,6 +116,16 @@
                         <button type="button" id="new-order-btn" class="btn btn--ghost">Pesan lagi</button>
                     </div>
                 </section>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="judul-member">
+            <div class="container">
+                <div class="panel member-benefit">
+                    <h2 id="judul-member">Jadi member Kopi Kita</h2>
+                    <p>Dapat potongan diskon maksimal {{ \App\Models\Member::DISCOUNT_PERCENT }}% setiap pesan menu.</p>
+                    <a href="{{ route('member.create') }}" class="btn btn--primary">Daftar member</a>
+                </div>
             </div>
         </section>
 
@@ -239,6 +244,7 @@
         window.KOPI = {
             menuUrl: @json(route('shop.menu')),
             orderUrl: @json(route('shop.store')),
+            memberUrl: @json(route('member.check')),
             statusUrl: @json(url('/api/pesanan')),
         };
     </script>
