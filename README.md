@@ -13,9 +13,9 @@ Dibuat untuk tugas **WEB-02 (Membangun Antarmuka Web)** dan **WEB-03 (Membangun 
 | Tautan | Alamat |
 |---|---|
 | Demo live | https://kopi-order.fallenlab.my.id/ |
-| Halaman admin | https://kopi-order.fallenlab.my.id/admin/login |
-| Video tutorial | [TEMPEL LINK YOUTUBE] |
-| Portfolio Edusoft | [TEMPEL LINK HALAMAN PROJECT] |
+| Halaman admin | https://kopi-order.fallenlab.my.id/admin |
+| Video tutorial | https://youtu.be/KgACtH4pK98?si=U6lCVVtOrClzd4D4 |
+| Portfolio Edusoft | https://buktikarya.id/contributors/farrel-brilliant-nugroho |
 
 **Akun demo admin** (hanya untuk penilaian, hosting hanya berisi data contoh):
 
