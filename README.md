@@ -221,8 +221,53 @@ saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantua
 - File `.env` dan data database tidak ikut di-upload ke repositori.
 - Setelah acara, data dihapus lewat tombol **Hapus pesanan selesai** (pesanan) dan **Hapus semua member** (member) di admin.
 
+<<<<<<< HEAD
 ## 13. Kesimpulan
 
 Kemudahan dan kepraktisan sering berawal dari sebuah kesulitan, yang kemudian dicarikan solusinya. Web Kopi Kita adalah salah satu contohnya. Berawal dari rasa lelah karena harus mengantre, kini pembeli cukup memesan lewat web, memantau status pesanannya, lalu mengambil kopi di stand barista saat sudah siap.
 
 Farrel Brilliant Nugroho · XII RPL C · SMKN 5 Surakarta
+=======
+## 11. Cara Menjalankan
+
+```
+git clone https://github.com/Farrel-df45/kopi-order.git
+cd kopi-order
+composer install
+copy .env.example .env
+php artisan key:generate
+```
+
+Buat database MySQL bernama `kopi-order`, lalu ubah bagian database di `.env` (sesuaikan user dan password dengan MySQL di komputermu):
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kopi-order
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Tambahkan di bagian bawah `.env`, lalu ganti passwordnya:
+
+```
+Email: admin@kopikita.test
+Password: DemoKopi2026
+```
+
+```
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+- Halaman pembeli: https://kopi-order.fallenlab.my.id/
+- Halaman admin: https://kopi-order.fallenlab.my.id/admin
+
+## 12. Kesimpulan
+
+Kemudahan dan kepraktisan sering berawal dari sebuah kesulitan, yang kemudian dicarikan solusinya. Web Kopi Kita adalah salah satu contohnya. Berawal dari rasa lelah karena harus mengantre, kini pembeli cukup memesan lewat web, memantau status pesanannya, lalu mengambil kopi di stand barista saat sudah siap.
+
+[Farrel Brilliant Nugroho] · [XII RPL C] · SMKN 5 Surakarta
+>>>>>>> e7e2a33c0c7e597e8eca0c7038ffe807aabf7f52
