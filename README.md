@@ -17,12 +17,7 @@ Dibuat untuk tugas **WEB-02 (Membangun Antarmuka Web)** dan **WEB-03 (Membangun 
 | Video tutorial | https://youtu.be/KgACtH4pK98?si=U6lCVVtOrClzd4D4 |
 | Portfolio Edusoft | https://buktikarya.id/contributors/farrel-brilliant-nugroho |
 
-**Akun demo admin** (hanya untuk penilaian, hosting hanya berisi data contoh):
-
-```
-Email    : admin@kopikita.test
-Password : DemoKopi2026
-```
+**Akun demo admin** khusus penilaian (bukan akun asli) diberikan lewat kolom *Kredensial akun DEMO* di halaman pengumpulan project. Password sengaja tidak ditulis di repositori. Hosting demo hanya berisi data contoh.
 
 ## 3. Cara Menjalankan
 
@@ -49,7 +44,7 @@ Tambahkan di bagian bawah `.env`, lalu ganti passwordnya:
 
 ```
 ADMIN_EMAIL=admin@kopikita.test
-ADMIN_PASSWORD=DemoKopi2026
+ADMIN_PASSWORD=ganti-password-ini
 ```
 
 ```
@@ -106,7 +101,33 @@ Project ini adalah web pemesanan kopi yang berawal dari beberapa orang yang mera
 
 Daftar elemen semantik, nomor baris, dan potongan kode ada di [docs/BUKTI-HTML.md](docs/BUKTI-HTML.md).
 
-## 8. Riwayat Proses Pengerjaan
+## 8. Arsitektur Singkat
+
+```
+Browser (Blade + CSS + JS)
+      |  fetch JSON + token CSRF
+      v
+routes/web.php  ->  Controller (validasi, hitung harga dan diskon)
+      |
+      v
+Model Eloquent  ->  MySQL
+```
+
+| Tabel | Isi | Hubungan |
+|---|---|---|
+| `users` | Akun admin (password di-hash) | - |
+| `menus` | Nama, kategori, harga, tambahan harga per ukuran, gambar, status habis | - |
+| `orders` | Kode pesanan, nama, nomor WhatsApp, jam ambil, total, diskon, status | punya banyak `order_items` |
+| `order_items` | Nama menu, ukuran, gula, harga, jumlah | milik `orders`, merujuk `menus` |
+| `members` | Nama, nomor WhatsApp (unik), status verifikasi | dicocokkan lewat nomor saat memesan |
+| `settings` | Pengaturan tampilan, misalnya banner | - |
+
+Keputusan desain:
+- Harga dan diskon dihitung di server, supaya tidak bisa diubah lewat DevTools.
+- Validasi dilakukan di browser (cepat memberi tahu pengguna) dan diulang di server (karena validasi browser bisa dilewati).
+- `order_items` menyimpan salinan nama dan harga menu, supaya pesanan lama tidak berubah saat menu diedit atau dihapus.
+
+## 9. Riwayat Proses Pengerjaan
 
 | Tanggal | Proses |
 |---|---|
@@ -124,15 +145,15 @@ Daftar elemen semantik, nomor baris, dan potongan kode ada di [docs/BUKTI-HTML.m
 
 Riwayat lengkap ada di tab **Commits** repositori ini.
 
-## 9. Kontribusi Saya
+## 10. Kontribusi Saya
 
 Di pembuatan Web kali ini saya menggunakan AI dari claude untuk membantu saya jadi saya memastikan pekerjaan berjalan dengan benar dan memeriksa melalui f12 tentang output, network, dan element. lalu saya cek apakah web sudah responsif dan mencari beberapa aset untuk gambar yang ada di web dan mencoba memperbaiki beberapa sistem yang error karna data dari ai tersebut kurang lengkap
 
-## 10. Penggunaan AI
+## 11. Penggunaan AI
 
 saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantuan ai agar tidak terlalu lama lalu saya coba memperbaiki beberapa sistem karna kemarin kalo full dari ai saya menemukan beberapa error dari sistem
 
-## 11. Bukti Visual Project
+## 12. Bukti Visual Project
 
 > Screenshot memakai data contoh (bukan data pembeli asli). Gambar 1, 2, 5–7, 9–11, dan foto member/menu HP dibuat dengan bantuan AI dari server simulasi yang memakai tampilan project ini.
 
@@ -212,7 +233,7 @@ saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantua
   </tr>
 </table>
 
-## 12. Privasi Data
+## 13. Privasi Data
 
 - Data yang dikumpulkan dari pembeli dan member hanya nama dan nomor WhatsApp (ditambah isi pesanan), tanpa NIK atau alamat.
 - Data pesanan dan member hanya bisa dibuka panitia lewat halaman admin yang wajib login.
@@ -221,53 +242,8 @@ saya meminta ai membuat halaman dan sistem karna untuk pondasi saya perlu bantua
 - File `.env` dan data database tidak ikut di-upload ke repositori.
 - Setelah acara, data dihapus lewat tombol **Hapus pesanan selesai** (pesanan) dan **Hapus semua member** (member) di admin.
 
-<<<<<<< HEAD
-## 13. Kesimpulan
+## 14. Kesimpulan
 
 Kemudahan dan kepraktisan sering berawal dari sebuah kesulitan, yang kemudian dicarikan solusinya. Web Kopi Kita adalah salah satu contohnya. Berawal dari rasa lelah karena harus mengantre, kini pembeli cukup memesan lewat web, memantau status pesanannya, lalu mengambil kopi di stand barista saat sudah siap.
 
 Farrel Brilliant Nugroho · XII RPL C · SMKN 5 Surakarta
-=======
-## 11. Cara Menjalankan
-
-```
-git clone https://github.com/Farrel-df45/kopi-order.git
-cd kopi-order
-composer install
-copy .env.example .env
-php artisan key:generate
-```
-
-Buat database MySQL bernama `kopi-order`, lalu ubah bagian database di `.env` (sesuaikan user dan password dengan MySQL di komputermu):
-
-```
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=kopi-order
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Tambahkan di bagian bawah `.env`, lalu ganti passwordnya:
-
-```
-Email: admin@kopikita.test
-Password: DemoKopi2026
-```
-
-```
-php artisan migrate --seed
-php artisan storage:link
-php artisan serve
-```
-
-- Halaman pembeli: https://kopi-order.fallenlab.my.id/
-- Halaman admin: https://kopi-order.fallenlab.my.id/admin
-
-## 12. Kesimpulan
-
-Kemudahan dan kepraktisan sering berawal dari sebuah kesulitan, yang kemudian dicarikan solusinya. Web Kopi Kita adalah salah satu contohnya. Berawal dari rasa lelah karena harus mengantre, kini pembeli cukup memesan lewat web, memantau status pesanannya, lalu mengambil kopi di stand barista saat sudah siap.
-
-[Farrel Brilliant Nugroho] · [XII RPL C] · SMKN 5 Surakarta
->>>>>>> e7e2a33c0c7e597e8eca0c7038ffe807aabf7f52
